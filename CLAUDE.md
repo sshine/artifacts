@@ -1,0 +1,23 @@
+## Recipes
+
+Everything runs from the Nix devshell: `nix develop`.
+
+```
+just serve     # run the server against .local/
+just test      # cargo test --workspace
+just ci        # everything the pre-push hook checks
+just image-push  # build and push the image from local
+```
+
+## The OIDC fixtures
+
+`crates/wat-server/tests/fixtures/` holds an RSA key pair that exists only to sign
+forged JWTs in tests, and the JWKS entry matching it. The auth tests serve the JWKS
+from a throwaway listener, so no test reaches zitadel.shine.town.
+
+## The agent skill
+
+`skill/create-wat-artifact/SKILL.md` is embedded into the `wat` binary and printed
+by `wat instructions`. Installing the skill is `wat instructions > …/SKILL.md`, so
+the markdown in the repo is the source of truth: edit it there, never only in the
+binary.

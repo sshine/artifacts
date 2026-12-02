@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+repository = "https://git.shine.town/sshine/wat"
+homepage = "https://wat.shine.town"
+
+# Versions live here and the crates inherit them; feature sets stay with the crate that
+# needs them, since those are what differ between members.
+[workspace.dependencies]
+wat-common = { version = "0.1.0", path = "crates/wat-common" }
+
+axum = { version = "0.8.9", default-features = false }
+chrono = { version = "0.4.45", default-features = false }
+clap = { version = "4.6.7", default-features = false }
+clap_complete = { version = "4.6.7", default-features = false }
+dirs = { version = "6.0.0", default-features = false }
+jsonwebtoken = { version = "11.1.0", default-features = false, features = [
+  # One named provider rather than a default: jsonwebtoken 11 refuses to guess
+  # between two at runtime. The pure-Rust stack, because aws-lc-rs carries a C
+  # and assembly build that Nix sandboxes have no reason to earn.
+  "rust_crypto",
+] }
+maud = { version = "0.27.0", default-features = false }
+mime = "0.3.17"
+mime_guess = { version = "2.0.5", default-features = false }
+reqwest = { version = "0.13.5", default-features = false }
+serde = { version = "1.0.229", default-features = false }
+serde_json = { version = "1.0.151", default-features = false }
+sqlx = { version = "0.9.0", default-features = false }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.53.2", default-features = false }
+tokio-util = { version = "0.7.19", default-features = false }
+tower = { version = "0.5.3", default-features = false }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", default-features = false }
+url = { version = "2.5.8", default-features = false }
+walkdir = "2.5.0"
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+expect_used = "deny"
+unwrap_used = "deny"
