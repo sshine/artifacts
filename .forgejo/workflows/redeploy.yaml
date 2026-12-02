@@ -1,0 +1,31 @@
+name: Redeploy
+
+# No build happens here: Rust is too heavy for the runner's job pods, so the
+# image is built and pushed from a devshell (`just image-push`), and the chart
+# is pushed from one too, on a tag. This workflow only removes Keel's poll
+# delay once the commit matching the image is on main — Keel polls the registry
+# every five minutes anyway, so a queued job here delays nothing by failing to
+# schedule.
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: artifact-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      # No credentials: keel is a ClusterIP and this runner is in the cluster.
+      # A failure must not fail the run, for the same reason as the poll note
+      # above — the deployment rolls either way.
+      - name: Trigger redeploy
+        continue-on-error: true
+        run: |
+          curl -sS --fail-with-body --connect-timeout 5 --max-time 15 \
+            -X POST http://keel.keel.svc.cluster.local:9300/v1/webhooks/native \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"git.shine.town/sshine/artifact","tag":"latest"}'
