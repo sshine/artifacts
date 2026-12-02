@@ -54,23 +54,6 @@ fn artifact_list(artifacts: &[ArtifactSummary]) -> Markup {
     }
 }
 
-/// `/`: what has been pushed lately, whoever pushed it.
-pub fn index(artifacts: &[ArtifactSummary]) -> Markup {
-    layout(
-        "artifact",
-        html! {
-            h1 { "artifact" }
-            p {
-                "A bin for self-contained HTML artifacts. Push a file or a directory
-                 with the "
-                code { "artifact" }
-                " CLI; what is public is listed here."
-            }
-            (artifact_list(artifacts))
-        },
-    )
-}
-
 /// `/a/{owner}`: one owner's public artifacts.
 pub fn owner(owner: &str, artifacts: &[ArtifactSummary]) -> Markup {
     layout(

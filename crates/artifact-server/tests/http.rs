@@ -285,6 +285,53 @@ async fn a_push_without_a_token_is_refused() {
 }
 
 #[tokio::test]
+async fn the_front_page_is_the_animation_and_not_one_word_more() {
+    let server = server().await;
+    let client = reqwest::Client::new();
+
+    let page = client
+        .get(format!("{}/", server.url))
+        .send()
+        .await
+        .expect("the front page answers");
+    assert_eq!(page.status(), reqwest::StatusCode::OK);
+    let body = page.text().await.expect("html");
+    assert!(body.contains(r#"id="stage""#), "{body}");
+    // No pitch, no instructions: a page that explains itself was not asked for.
+    assert!(!body.contains("artifact bin"), "{body}");
+    assert!(!body.contains("Push"), "{body}");
+
+    // Its own files, at the paths the HTML refers to them by.
+    let css = client
+        .get(format!("{}/style.css", server.url))
+        .send()
+        .await
+        .expect("the stylesheet answers");
+    assert_eq!(css.status(), reqwest::StatusCode::OK);
+    assert!(
+        css.headers()[reqwest::header::CONTENT_TYPE]
+            .to_str()
+            .unwrap_or_default()
+            .starts_with("text/css")
+    );
+
+    let module = client
+        .get(format!("{}/src/swarm.js", server.url))
+        .send()
+        .await
+        .expect("a module answers");
+    assert_eq!(module.status(), reqwest::StatusCode::OK);
+
+    // A module the page does not carry has no reason to answer.
+    let absent = client
+        .get(format!("{}/src/hud.js", server.url))
+        .send()
+        .await
+        .expect("the request answers");
+    assert_eq!(absent.status(), reqwest::StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
 async fn whoami_names_the_pusher() {
     let server = server().await;
     let who: serde_json::Value = reqwest::Client::new()

@@ -155,19 +155,6 @@ impl Db {
         .map_err(Error::from)
     }
 
-    /// The front page: recent public artifacts, whoever owns them.
-    pub async fn list_public_recent(&self, limit: i64) -> Result<Vec<ArtifactRow>, Error> {
-        sqlx::query_as::<_, ArtifactRow>(
-            "select owner_sub, owner_name, name, visibility, retracted, created_at, updated_at
-             from artifacts where visibility = 'public' and retracted = 0
-             order by updated_at desc limit ?1",
-        )
-        .bind(limit)
-        .fetch_all(&self.pool)
-        .await
-        .map_err(Error::from)
-    }
-
     /// One owner's public artifacts, as their page lists them.
     pub async fn list_public_by_owner(&self, owner_name: &str) -> Result<Vec<ArtifactRow>, Error> {
         sqlx::query_as::<_, ArtifactRow>(

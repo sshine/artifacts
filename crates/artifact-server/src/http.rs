@@ -19,7 +19,7 @@ use crate::{
     Error,
     auth::{Auth, AuthError, Identity},
     db::Db,
-    pages, safe_rel_path,
+    front, pages, safe_rel_path,
     store::{Store, file_body},
 };
 
@@ -66,6 +66,8 @@ pub fn router(state: AppState) -> Router {
 
     Router::new()
         .route("/", get(index))
+        .route("/style.css", get(front_style))
+        .route("/src/{file}", get(front_module))
         .route("/a/{owner}", get(owner_page))
         .route("/a/{owner}/{name}", get(artifact_entry))
         .route("/a/{owner}/{name}/", get(artifact_root))
@@ -348,10 +350,39 @@ async fn retract(
 
 // --- pages and files --------------------------------------------------------------
 
-/// `/`
-async fn index(State(state): State<SharedState>) -> Result<maud::Markup, Error> {
-    let rows = state.db.list_public_recent(50).await?;
-    Ok(pages::index(&summaries(rows)))
+/// `/`: the animation. The bin explains itself nowhere on purpose — the people
+/// this page is for have already been sent a link to what they came for, and
+/// everyone else is looking at something they were meant to see.
+async fn index() -> Response {
+    serve_asset(front::INDEX, "text/html")
+}
+
+/// `/style.css`
+async fn front_style() -> Result<Response, Error> {
+    front::asset("style.css")
+        .map(|(body, mime)| serve_asset(body, mime))
+        .ok_or(Error::NotFound)
+}
+
+/// `/src/{file}`: one of the animation's own modules, or nothing.
+async fn front_module(Path(file): Path<String>) -> Result<Response, Error> {
+    front::asset(&format!("src/{file}"))
+        .map(|(body, mime)| serve_asset(body, mime))
+        .ok_or(Error::NotFound)
+}
+
+/// A page of the server's own, sent as-is.
+fn serve_asset(body: &'static str, mime: &'static str) -> Response {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, mime),
+            // The server's own pages, same rule as the files it serves.
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        body,
+    )
+        .into_response()
 }
 
 /// `/a/{owner}`

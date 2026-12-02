@@ -16,6 +16,7 @@ pub mod auth;
 pub mod cli;
 pub mod db;
 pub mod error;
+pub mod front;
 pub mod health;
 pub mod http;
 pub mod pages;

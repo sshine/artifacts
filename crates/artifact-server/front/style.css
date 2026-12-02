@@ -1,0 +1,154 @@
+/*
+ * Colours and spacing follow the zensical.org hero: the page background is
+ * the same value the scene fog uses, so trails fade into the page rather
+ * than into grey.
+ */
+
+:root {
+  --background: #0b0c0f;
+  --text: hsl(225 15% 90% / 0.82);
+  --accent: #ff7735;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+}
+
+.panel {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.panel > * {
+  pointer-events: auto;
+}
+
+.panel--system {
+  top: 16px;
+  left: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(460px, calc(100vw - 32px));
+}
+
+.panel--keys {
+  top: 16px;
+  right: 16px;
+  text-align: right;
+}
+
+.panel--parameters {
+  bottom: 16px;
+  left: 16px;
+}
+
+.panel--readout {
+  bottom: 16px;
+  right: 16px;
+}
+
+/* The strip reveals itself on approach, as the hero's does. */
+#parameters,
+#readout {
+  display: flex;
+  gap: 2px;
+  opacity: 0.35;
+  transition: opacity 0.5s;
+}
+
+#parameters:hover,
+#parameters:focus-within,
+#readout:hover {
+  opacity: 1;
+}
+
+select {
+  padding: 4px 8px;
+  border: 1px solid hsl(225 15% 90% / 0.2);
+  border-radius: 4px;
+  background: hsl(225 15% 90% / 0.08);
+  color: #fff;
+  font: inherit;
+  backdrop-filter: blur(4px);
+}
+
+small {
+  display: block;
+  line-height: 1.6;
+  text-shadow: 0 0 8px #000;
+}
+
+kbd {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: hsl(225 15% 90% / 0.12);
+  font: inherit;
+}
+
+code {
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: all 0.25s;
+}
+
+sub {
+  color: #fff;
+  transition: all 0.25s;
+}
+
+.chip {
+  outline: none;
+  cursor: ns-resize;
+}
+
+.chip--active {
+  background: rgb(255 119 53 / 0.2);
+  color: var(--accent);
+}
+
+.chip--active sub {
+  color: var(--accent);
+}
+
+.fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.no-webgl .fallback {
+  display: flex;
+}
+
+/* The warm-up holds the main thread, so say so rather than appear wedged. */
+.is-loading #stage {
+  opacity: 0.25;
+  transition: opacity 0.2s;
+}
+
+.is-paused .panel--keys {
+  color: var(--accent);
+}
