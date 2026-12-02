@@ -17,7 +17,7 @@ from a throwaway listener, so no test reaches zitadel.shine.town.
 
 ## The agent skill
 
-`skill/create-wat-artifact/SKILL.md` is embedded into the `wat` binary and printed
-by `wat instructions`. Installing the skill is `wat instructions > …/SKILL.md`, so
-the markdown in the repo is the source of truth: edit it there, never only in the
-binary.
+`crates/wat-cli/skill/SKILL.md` is embedded into the `wat` binary and printed
+by `wat instructions`. Installing the skill is `wat instructions > …/SKILL.md`,
+so the markdown beside the crate is the source of truth: edit it there, never
+only in the binary.
