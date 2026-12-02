@@ -1,0 +1,80 @@
+[package]
+name = "artifact-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The artifact.shine.town web service"
+
+[lints]
+workspace = true
+
+[dependencies]
+axum = { workspace = true, features = [
+  "http1",
+  "json",
+  "macros",
+  "multipart",
+  "tokio",
+] }
+chrono = { workspace = true, features = ["clock", "serde", "std"] }
+clap = { workspace = true, features = [
+  "derive",
+  "env",
+  "error-context",
+  "help",
+  "std",
+  "suggestions",
+  "usage",
+  "wrap_help",
+] }
+jsonwebtoken = { workspace = true }
+maud = { workspace = true, features = ["axum"] }
+mime_guess = { workspace = true, features = ["default"] }
+reqwest = { workspace = true, features = [
+  "charset",
+  "http2",
+  "json",
+  "rustls",
+] }
+serde = { workspace = true, features = ["derive", "std"] }
+serde_json = { workspace = true, features = ["std"] }
+sqlx = { workspace = true, features = [
+  "chrono",
+  "derive",
+  # 0.9 gates the `sqlx::migrate!` re-export behind "macros", which nothing
+  # else here uses; the runtime queries are checked, not the macro ones.
+  "macros",
+  "migrate",
+  "runtime-tokio",
+  "sqlite",
+] }
+tempfile = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = [
+  "fs",
+  "io-util",
+  "macros",
+  "net",
+  "rt-multi-thread",
+  "signal",
+  "sync",
+  "time",
+] }
+tokio-util = { workspace = true, features = ["io"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = [
+  "ansi",
+  "env-filter",
+  "fmt",
+  "std",
+] }
+url = { workspace = true, features = ["std"] }
+artifact-common = { workspace = true }
+
+[dev-dependencies]
+jsonwebtoken = { workspace = true, features = ["use_pem"] }
+reqwest = { workspace = true, features = ["json", "multipart"] }
+tokio = { workspace = true, features = ["io-util"] }

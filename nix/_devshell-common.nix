@@ -44,18 +44,18 @@
     # mounts a PVC on the same path; locally it is a gitignored directory, so
     # `rm -rf` is the whole reset.
     {
-      name = "WAT_DATA_DIR";
+      name = "ARTIFACT_DATA_DIR";
       eval = "$PRJ_ROOT/.local";
     }
     # A dev shell must not push to production: the URL a test push answers with
     # is quoted in terminals, so it has to be visibly local.
     {
-      name = "WAT_BASE_URL";
+      name = "ARTIFACT_BASE_URL";
       value = "http://127.0.0.1:8080";
     }
-    # What `wat` talks to by default from here.
+    # What `artifact` talks to by default from here.
     {
-      name = "WAT_SERVER";
+      name = "ARTIFACT_SERVER";
       value = "http://127.0.0.1:8080";
     }
   ];

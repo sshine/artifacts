@@ -1,5 +1,5 @@
-image_name := "git.shine.town/sshine/wat"
-chart := "chart/wat"
+image_name := "git.shine.town/sshine/artifact"
+chart := "chart/artifact"
 # Under charts/ rather than beside the image: helm push appends the chart name, which is
 # also the image name, so both would write tags into one OCI repository.
 chart_registry := "oci://git.shine.town/sshine/charts"
@@ -59,7 +59,7 @@ bump version:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    # Hand-written versions live in three places: [workspace.package], the wat-*
+    # Hand-written versions live in three places: [workspace.package], the artifact-*
     # pins in [workspace.dependencies], and the chart's version/appVersion.
     # Cargo.lock and Cargo.nix derive from them, so this edits the three and
     # regenerates the two.
@@ -77,14 +77,14 @@ bump version:
       "/^\[workspace\.package\]/,/^\[/ s/^version = \"[^\"]*\"/version = \"$version\"/" \
       Cargo.toml
     sed -i -E \
-      "/^\[workspace\.dependencies\]/,/^\[/ s/^(wat-[a-z-]+ = [{] version = \")[^\"]*/\1$version/" \
+      "/^\[workspace\.dependencies\]/,/^\[/ s/^(artifact-[a-z-]+ = [{] version = \")[^\"]*/\1$version/" \
       Cargo.toml
 
     # appVersion is the image tag the chart deploys when values.yaml leaves tag empty,
     # so it has to name the release being tagged.
     sed -i -E \
       "s/^version: .*/version: $version/; s/^appVersion: .*/appVersion: \"$version\"/" \
-      chart/wat/Chart.yaml
+      chart/artifact/Chart.yaml
 
     # Cargo.lock records the members' versions; cargo rewrites those entries
     # without resolving any third-party dependency again.
@@ -93,7 +93,7 @@ bump version:
     # than discover it at push time.
     crate2nix generate
 
-    git diff --stat -- Cargo.toml Cargo.lock Cargo.nix chart/wat/Chart.yaml
+    git diff --stat -- Cargo.toml Cargo.lock Cargo.nix chart/artifact/Chart.yaml
     echo "bumped to $version"
 
 # Run CI checks locally
@@ -104,13 +104,13 @@ ci: fmt-check lint test build lock-check crate2nix-check
 
 # Run the server against .local/, with no identity provider to log in at
 serve *args='':
-    WAT_DATA_DIR="$PWD/.local" WAT_BASE_URL="http://127.0.0.1:8080" \
-    cargo run -p wat-server -- serve \
+    ARTIFACT_DATA_DIR="$PWD/.local" ARTIFACT_BASE_URL="http://127.0.0.1:8080" \
+    cargo run -p artifact-server -- serve \
       --bind 127.0.0.1:8080 --health-bind 127.0.0.1:9091 {{ args }}
 
-# Print the skill an agent installs (`wat instructions`)
+# Print the skill an agent installs (`artifact instructions`)
 instructions:
-    cargo run -q -p wat-cli -- instructions
+    cargo run -q -p artifact-cli -- instructions
 
 # --- image --------------------------------------------------------------------
 
@@ -193,7 +193,7 @@ chart-args-check:
 
     # nix build rather than cargo build: the release job builds this same
     # derivation for the image, so here it is a store hit.
-    binary="$(nix build .#wat-server --no-link --print-out-paths)/bin/wat-server"
+    binary="$(nix build .#artifact-server --no-link --print-out-paths)/bin/artifact-server"
 
     helm template check {{ chart }} --namespace check \
       --set oidc.issuer=https://zitadel.shine.town \
@@ -234,7 +234,7 @@ release tag:
     #!/usr/bin/env bash
     set -euo pipefail
     host="${FORGEJO_URL:-https://git.shine.town}"
-    repo="${FORGEJO_REPO:-sshine/wat}"
+    repo="${FORGEJO_REPO:-sshine/artifact}"
     : "${FORGEJO_TOKEN:?set FORGEJO_TOKEN to a token with write:repository}"
     command -v fj >/dev/null || { echo "fj is not on PATH" >&2; exit 1; }
 

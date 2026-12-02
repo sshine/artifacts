@@ -3,4 +3,4 @@
 # The auth fixtures are deliberately secret-shaped: a committed RSA key pair that
 # signs locally forged JWTs, and the tokens the tests mint with it.
 [allowlist]
-paths = ['''crates/wat-server/tests/fixtures/''']
+paths = ['''crates/artifact-server/tests/fixtures/''']

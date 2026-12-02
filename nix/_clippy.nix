@@ -28,11 +28,11 @@ let
     }
   ) cargoNix.workspaceMembers;
 in
-runCommand "wat-clippy"
+runCommand "artifact-clippy"
   {
     # Naming them here is what makes them build; nothing is read back out.
     inherit linted;
-    meta.description = "Clippy over the wat workspace";
+    meta.description = "Clippy over the artifact workspace";
   }
   ''
     for crate in $linted; do

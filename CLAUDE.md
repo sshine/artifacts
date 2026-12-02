@@ -11,13 +11,13 @@ just image-push  # build and push the image from local
 
 ## The OIDC fixtures
 
-`crates/wat-server/tests/fixtures/` holds an RSA key pair that exists only to sign
+`crates/artifact-server/tests/fixtures/` holds an RSA key pair that exists only to sign
 forged JWTs in tests, and the JWKS entry matching it. The auth tests serve the JWKS
 from a throwaway listener, so no test reaches zitadel.shine.town.
 
 ## The agent skill
 
-`crates/wat-cli/skill/SKILL.md` is embedded into the `wat` binary and printed
-by `wat instructions`. Installing the skill is `wat instructions > …/SKILL.md`,
+`crates/artifact-cli/skill/SKILL.md` is embedded into the `artifact` binary and printed
+by `artifact instructions`. Installing the skill is `artifact instructions > …/SKILL.md`,
 so the markdown beside the crate is the source of truth: edit it there, never
 only in the binary.

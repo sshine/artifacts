@@ -1,0 +1,12 @@
+artifact is deployed as {{ include "artifact.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+It answers on the Service port {{ .Values.service.port }}, and its artifacts
+live under /a/{owner}/{name}/ — route it at {{ .Values.publicBaseUrl }} with
+whatever the cluster routes with; the chart ships no Ingress on purpose.
+
+Two values only this deployment can supply:
+
+  oidc.issuer:    {{ required "oidc.issuer must name the identity provider" .Values.oidc.issuer | quote }}
+  oidc.audience:  {{ required "oidc.audience must name the artifact client's ID" .Values.oidc.audience | quote }}
+
+Push with the `artifact` CLI after `artifact login` against that issuer.

@@ -6,7 +6,7 @@
       cargoNix = final.callPackage ./_cargo-nix.nix { } { };
     in
     {
-      wat-server = cargoNix.workspaceMembers.wat-server.build;
-      wat-cli = cargoNix.workspaceMembers.wat-cli.build;
+      artifact-server = cargoNix.workspaceMembers.artifact-server.build;
+      artifact-cli = cargoNix.workspaceMembers.artifact-cli.build;
     };
 }

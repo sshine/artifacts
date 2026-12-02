@@ -50,30 +50,30 @@ rec {
   # You can override the features with
   # workspaceMembers."${crateName}".build.override { features = [ "default" "feature1" ... ]; }.
   workspaceMembers = {
-    "wat-cli" = rec {
-      packageId = "wat-cli";
+    "artifact-cli" = rec {
+      packageId = "artifact-cli";
       build = internal.buildRustCrateWithFeatures {
-        packageId = "wat-cli";
+        packageId = "artifact-cli";
       };
 
       # Debug support which might change between releases.
       # File a bug if you depend on any for non-debug work!
       debug = internal.debugCrate { inherit packageId; };
     };
-    "wat-common" = rec {
-      packageId = "wat-common";
+    "artifact-common" = rec {
+      packageId = "artifact-common";
       build = internal.buildRustCrateWithFeatures {
-        packageId = "wat-common";
+        packageId = "artifact-common";
       };
 
       # Debug support which might change between releases.
       # File a bug if you depend on any for non-debug work!
       debug = internal.debugCrate { inherit packageId; };
     };
-    "wat-server" = rec {
-      packageId = "wat-server";
+    "artifact-server" = rec {
+      packageId = "artifact-server";
       build = internal.buildRustCrateWithFeatures {
-        packageId = "wat-server";
+        packageId = "artifact-server";
       };
 
       # Debug support which might change between releases.
@@ -178,6 +178,252 @@ rec {
           "default" = [ "std" ];
         };
         resolvedDefaultFeatures = [ "default" "std" ];
+      };
+      "artifact-cli" = rec {
+        crateName = "artifact-cli";
+        version = "0.1.0";
+        edition = "2024";
+        crateBin = [
+          {
+            name = "artifact";
+            path = "src/main.rs";
+            requiredFeatures = [ ];
+          }
+        ];
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/artifact-cli; };
+        license = "MIT OR Apache-2.0";
+        dependencies = [
+          {
+            name = "artifact-common";
+            packageId = "artifact-common";
+          }
+          {
+            name = "clap";
+            packageId = "clap";
+            usesDefaultFeatures = false;
+            features = [ "derive" "env" "error-context" "help" "std" "suggestions" "usage" "wrap_help" ];
+          }
+          {
+            name = "clap_complete";
+            packageId = "clap_complete";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "dirs";
+            packageId = "dirs";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "mime";
+            packageId = "mime";
+          }
+          {
+            name = "mime_guess";
+            packageId = "mime_guess";
+            usesDefaultFeatures = false;
+            features = [ "default" ];
+          }
+          {
+            name = "reqwest";
+            packageId = "reqwest";
+            usesDefaultFeatures = false;
+            features = [ "charset" "form" "http2" "json" "multipart" "rustls" ];
+          }
+          {
+            name = "serde";
+            packageId = "serde";
+            usesDefaultFeatures = false;
+            features = [ "derive" "std" ];
+          }
+          {
+            name = "serde_json";
+            packageId = "serde_json";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+          {
+            name = "thiserror";
+            packageId = "thiserror";
+          }
+          {
+            name = "tokio";
+            packageId = "tokio";
+            usesDefaultFeatures = false;
+            features = [ "macros" "rt-multi-thread" "time" ];
+          }
+          {
+            name = "url";
+            packageId = "url";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+          {
+            name = "walkdir";
+            packageId = "walkdir";
+          }
+        ];
+        devDependencies = [
+          {
+            name = "tempfile";
+            packageId = "tempfile";
+          }
+        ];
+
+      };
+      "artifact-common" = rec {
+        crateName = "artifact-common";
+        version = "0.1.0";
+        edition = "2024";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/artifact-common; };
+        libName = "artifact_common";
+        license = "MIT OR Apache-2.0";
+        dependencies = [
+          {
+            name = "serde";
+            packageId = "serde";
+            usesDefaultFeatures = false;
+            features = [ "derive" "std" ];
+          }
+        ];
+
+      };
+      "artifact-server" = rec {
+        crateName = "artifact-server";
+        version = "0.1.0";
+        edition = "2024";
+        crateBin = [
+          {
+            name = "artifact-server";
+            path = "src/main.rs";
+            requiredFeatures = [ ];
+          }
+        ];
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/artifact-server; };
+        libName = "artifact_server";
+        license = "MIT OR Apache-2.0";
+        dependencies = [
+          {
+            name = "artifact-common";
+            packageId = "artifact-common";
+          }
+          {
+            name = "axum";
+            packageId = "axum";
+            usesDefaultFeatures = false;
+            features = [ "http1" "json" "macros" "multipart" "tokio" ];
+          }
+          {
+            name = "chrono";
+            packageId = "chrono";
+            usesDefaultFeatures = false;
+            features = [ "clock" "serde" "std" ];
+          }
+          {
+            name = "clap";
+            packageId = "clap";
+            usesDefaultFeatures = false;
+            features = [ "derive" "env" "error-context" "help" "std" "suggestions" "usage" "wrap_help" ];
+          }
+          {
+            name = "jsonwebtoken";
+            packageId = "jsonwebtoken";
+            usesDefaultFeatures = false;
+            features = [ "rust_crypto" ];
+          }
+          {
+            name = "maud";
+            packageId = "maud";
+            usesDefaultFeatures = false;
+            features = [ "axum" ];
+          }
+          {
+            name = "mime_guess";
+            packageId = "mime_guess";
+            usesDefaultFeatures = false;
+            features = [ "default" ];
+          }
+          {
+            name = "reqwest";
+            packageId = "reqwest";
+            usesDefaultFeatures = false;
+            features = [ "charset" "http2" "json" "rustls" ];
+          }
+          {
+            name = "serde";
+            packageId = "serde";
+            usesDefaultFeatures = false;
+            features = [ "derive" "std" ];
+          }
+          {
+            name = "serde_json";
+            packageId = "serde_json";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+          {
+            name = "sqlx";
+            packageId = "sqlx";
+            usesDefaultFeatures = false;
+            features = [ "chrono" "derive" "macros" "migrate" "runtime-tokio" "sqlite" ];
+          }
+          {
+            name = "tempfile";
+            packageId = "tempfile";
+          }
+          {
+            name = "thiserror";
+            packageId = "thiserror";
+          }
+          {
+            name = "tokio";
+            packageId = "tokio";
+            usesDefaultFeatures = false;
+            features = [ "fs" "io-util" "macros" "net" "rt-multi-thread" "signal" "sync" "time" ];
+          }
+          {
+            name = "tokio-util";
+            packageId = "tokio-util";
+            usesDefaultFeatures = false;
+            features = [ "io" ];
+          }
+          {
+            name = "tracing";
+            packageId = "tracing";
+          }
+          {
+            name = "tracing-subscriber";
+            packageId = "tracing-subscriber";
+            usesDefaultFeatures = false;
+            features = [ "ansi" "env-filter" "fmt" "std" ];
+          }
+          {
+            name = "url";
+            packageId = "url";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+        ];
+        devDependencies = [
+          {
+            name = "jsonwebtoken";
+            packageId = "jsonwebtoken";
+            usesDefaultFeatures = false;
+            features = [ "rust_crypto" "use_pem" ];
+          }
+          {
+            name = "reqwest";
+            packageId = "reqwest";
+            usesDefaultFeatures = false;
+            features = [ "json" "multipart" ];
+          }
+          {
+            name = "tokio";
+            packageId = "tokio";
+            usesDefaultFeatures = false;
+            features = [ "io-util" ];
+          }
+        ];
+
       };
       "atoi" = rec {
         crateName = "atoi";
@@ -10821,252 +11067,6 @@ rec {
         ];
 
       };
-      "wat-cli" = rec {
-        crateName = "wat-cli";
-        version = "0.1.0";
-        edition = "2024";
-        crateBin = [
-          {
-            name = "wat";
-            path = "src/main.rs";
-            requiredFeatures = [ ];
-          }
-        ];
-        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/wat-cli; };
-        license = "MIT OR Apache-2.0";
-        dependencies = [
-          {
-            name = "clap";
-            packageId = "clap";
-            usesDefaultFeatures = false;
-            features = [ "derive" "env" "error-context" "help" "std" "suggestions" "usage" "wrap_help" ];
-          }
-          {
-            name = "clap_complete";
-            packageId = "clap_complete";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "dirs";
-            packageId = "dirs";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "mime";
-            packageId = "mime";
-          }
-          {
-            name = "mime_guess";
-            packageId = "mime_guess";
-            usesDefaultFeatures = false;
-            features = [ "default" ];
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            usesDefaultFeatures = false;
-            features = [ "charset" "form" "http2" "json" "multipart" "rustls" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            features = [ "derive" "std" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "macros" "rt-multi-thread" "time" ];
-          }
-          {
-            name = "url";
-            packageId = "url";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "walkdir";
-            packageId = "walkdir";
-          }
-          {
-            name = "wat-common";
-            packageId = "wat-common";
-          }
-        ];
-        devDependencies = [
-          {
-            name = "tempfile";
-            packageId = "tempfile";
-          }
-        ];
-
-      };
-      "wat-common" = rec {
-        crateName = "wat-common";
-        version = "0.1.0";
-        edition = "2024";
-        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/wat-common; };
-        libName = "wat_common";
-        license = "MIT OR Apache-2.0";
-        dependencies = [
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            features = [ "derive" "std" ];
-          }
-        ];
-
-      };
-      "wat-server" = rec {
-        crateName = "wat-server";
-        version = "0.1.0";
-        edition = "2024";
-        crateBin = [
-          {
-            name = "wat-server";
-            path = "src/main.rs";
-            requiredFeatures = [ ];
-          }
-        ];
-        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/wat-server; };
-        libName = "wat_server";
-        license = "MIT OR Apache-2.0";
-        dependencies = [
-          {
-            name = "axum";
-            packageId = "axum";
-            usesDefaultFeatures = false;
-            features = [ "http1" "json" "macros" "multipart" "tokio" ];
-          }
-          {
-            name = "chrono";
-            packageId = "chrono";
-            usesDefaultFeatures = false;
-            features = [ "clock" "serde" "std" ];
-          }
-          {
-            name = "clap";
-            packageId = "clap";
-            usesDefaultFeatures = false;
-            features = [ "derive" "env" "error-context" "help" "std" "suggestions" "usage" "wrap_help" ];
-          }
-          {
-            name = "jsonwebtoken";
-            packageId = "jsonwebtoken";
-            usesDefaultFeatures = false;
-            features = [ "rust_crypto" ];
-          }
-          {
-            name = "maud";
-            packageId = "maud";
-            usesDefaultFeatures = false;
-            features = [ "axum" ];
-          }
-          {
-            name = "mime_guess";
-            packageId = "mime_guess";
-            usesDefaultFeatures = false;
-            features = [ "default" ];
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            usesDefaultFeatures = false;
-            features = [ "charset" "http2" "json" "rustls" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            features = [ "derive" "std" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "sqlx";
-            packageId = "sqlx";
-            usesDefaultFeatures = false;
-            features = [ "chrono" "derive" "macros" "migrate" "runtime-tokio" "sqlite" ];
-          }
-          {
-            name = "tempfile";
-            packageId = "tempfile";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "fs" "io-util" "macros" "net" "rt-multi-thread" "signal" "sync" "time" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            usesDefaultFeatures = false;
-            features = [ "io" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-          {
-            name = "tracing-subscriber";
-            packageId = "tracing-subscriber";
-            usesDefaultFeatures = false;
-            features = [ "ansi" "env-filter" "fmt" "std" ];
-          }
-          {
-            name = "url";
-            packageId = "url";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "wat-common";
-            packageId = "wat-common";
-          }
-        ];
-        devDependencies = [
-          {
-            name = "jsonwebtoken";
-            packageId = "jsonwebtoken";
-            usesDefaultFeatures = false;
-            features = [ "rust_crypto" "use_pem" ];
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            usesDefaultFeatures = false;
-            features = [ "json" "multipart" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "io-util" ];
-          }
-        ];
-
-      };
       "web-sys" = rec {
         crateName = "web-sys";
         version = "0.3.107";
@@ -12862,9 +12862,9 @@ rec {
     # The package ids of the workspace members, whose features are unified
     # with featureUnification = "workspace".
     workspaceMemberIds = [
-      "wat-cli"
-      "wat-common"
-      "wat-server"
+      "artifact-cli"
+      "artifact-common"
+      "artifact-server"
     ];
 
     #
@@ -13036,6 +13036,24 @@ rec {
               # build outputs
               testRoot=target/debug
               mkdir -p $testRoot
+
+              # buildRustCrate writes the test executable of a binary target and
+              # that of an integration test with the same name to the same file,
+              # so one of them would silently not run. Fail with an explanation.
+              for i in ${crate}/bin/*; do
+                [ -e "$i" ] || continue
+                bin=$(basename "$i")
+                for t in "tests/$bin.rs" "tests/$bin/main.rs"; do
+                  if [ -e "$t" ]; then
+                    echo "crate2nix: cannot run the tests of ${crate.crateName}:" >&2
+                    echo "  the binary '$bin' and the integration test '$t' have the same name." >&2
+                    echo "  buildRustCrate writes the test executables of both to the same file," >&2
+                    echo "  so one of them would silently not run." >&2
+                    echo "  Rename the integration test, e.g. to 'tests/''${bin}_test.rs'." >&2
+                    exit 1
+                  fi
+                done
+              done
 
               # executables of the crate
               # we copy to prevent std::env::current_exe() to resolve to a store location

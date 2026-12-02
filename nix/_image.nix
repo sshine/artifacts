@@ -15,19 +15,19 @@
   dockerTools,
   cacert,
   runCommand,
-  wat-server,
+  artifact-server,
 }:
 dockerTools.streamLayeredImage {
-  name = "git.shine.town/sshine/wat";
+  name = "git.shine.town/sshine/artifact";
   tag = "latest";
 
   # Epoch, so the same inputs give the same digest.
   created = "1970-01-01T00:00:00Z";
 
   contents = [
-    wat-server
+    artifact-server
     cacert
-    (runCommand "wat-image-etc" { } ''
+    (runCommand "artifact-image-etc" { } ''
       mkdir -p $out/etc $out/tmp
       chmod 1777 $out/tmp
 
@@ -53,7 +53,7 @@ dockerTools.streamLayeredImage {
       "9090/tcp" = { };
     };
     Labels = {
-      "org.opencontainers.image.source" = "https://git.shine.town/sshine/wat";
+      "org.opencontainers.image.source" = "https://git.shine.town/sshine/artifact";
       "org.opencontainers.image.licenses" = "MIT OR Apache-2.0";
       "org.opencontainers.image.description" = "A bin for self-contained HTML artifacts";
     };

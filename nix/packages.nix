@@ -21,17 +21,17 @@
     in
     {
       packages = {
-        wat-server = cargoNix.workspaceMembers.wat-server.build;
-        wat-cli = cargoNix.workspaceMembers.wat-cli.build;
+        artifact-server = cargoNix.workspaceMembers.artifact-server.build;
+        artifact-cli = cargoNix.workspaceMembers.artifact-cli.build;
         # The CLI is what a checkout is usually for; the server ships as an
         # image, which the chart carries.
-        default = cargoNix.workspaceMembers.wat-cli.build;
+        default = cargoNix.workspaceMembers.artifact-cli.build;
       }
       # dockerTools only builds on Linux. CI runs there, so the push path has
       # it; a Darwin checkout still gets a devshell, a build and the tests.
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         image = pkgs.callPackage ./_image.nix {
-          wat-server = cargoNix.workspaceMembers.wat-server.build;
+          artifact-server = cargoNix.workspaceMembers.artifact-server.build;
         };
       };
 
@@ -39,8 +39,8 @@
         type = "app";
         # By path rather than getExe: crate2nix carries no mainProgram for getExe
         # to read, and the binary's name is not the package's.
-        program = "${cargoNix.workspaceMembers.wat-cli.build}/bin/wat";
-        meta.description = "Push, list and take back artifacts on wat.shine.town";
+        program = "${cargoNix.workspaceMembers.artifact-cli.build}/bin/artifact";
+        meta.description = "Push, list and take back artifacts on artifact.shine.town";
       };
     };
 }

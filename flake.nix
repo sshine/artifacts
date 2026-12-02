@@ -1,5 +1,5 @@
 {
-  description = "wat.shine.town — a bin for self-contained HTML artifacts";
+  description = "artifact.shine.town — a bin for self-contained HTML artifacts";
 
   inputs = {
     nixpkgs.url = "https://nixos.org/channels/nixpkgs-unstable/nixexprs.tar.xz";

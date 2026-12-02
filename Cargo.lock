@@ -33,6 +33,57 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
 
 [[package]]
+name = "artifact-cli"
+version = "0.1.0"
+dependencies = [
+ "artifact-common",
+ "clap",
+ "clap_complete",
+ "dirs",
+ "mime",
+ "mime_guess",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "url",
+ "walkdir",
+]
+
+[[package]]
+name = "artifact-common"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "artifact-server"
+version = "0.1.0"
+dependencies = [
+ "artifact-common",
+ "axum",
+ "chrono",
+ "clap",
+ "jsonwebtoken",
+ "maud",
+ "mime_guess",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+]
+
+[[package]]
 name = "atoi"
 version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3066,57 +3117,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "wat-cli"
-version = "0.1.0"
-dependencies = [
- "clap",
- "clap_complete",
- "dirs",
- "mime",
- "mime_guess",
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
- "url",
- "walkdir",
- "wat-common",
-]
-
-[[package]]
-name = "wat-common"
-version = "0.1.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "wat-server"
-version = "0.1.0"
-dependencies = [
- "axum",
- "chrono",
- "clap",
- "jsonwebtoken",
- "maud",
- "mime_guess",
- "reqwest",
- "serde",
- "serde_json",
- "sqlx",
- "tempfile",
- "thiserror",
- "tokio",
- "tokio-util",
- "tracing",
- "tracing-subscriber",
- "url",
- "wat-common",
 ]
 
 [[package]]

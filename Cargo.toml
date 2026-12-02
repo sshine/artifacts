@@ -7,13 +7,13 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
-repository = "https://git.shine.town/sshine/wat"
-homepage = "https://wat.shine.town"
+repository = "https://git.shine.town/sshine/artifact"
+homepage = "https://artifact.shine.town"
 
 # Versions live here and the crates inherit them; feature sets stay with the crate that
 # needs them, since those are what differ between members.
 [workspace.dependencies]
-wat-common = { version = "0.1.0", path = "crates/wat-common" }
+artifact-common = { version = "0.1.0", path = "crates/artifact-common" }
 
 axum = { version = "0.8.9", default-features = false }
 chrono = { version = "0.4.45", default-features = false }
