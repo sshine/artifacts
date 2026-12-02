@@ -181,7 +181,10 @@ chart-lint:
 # The chart and the binary are separate artifacts with no compiler between them,
 # so without this a renamed flag ships and is discovered as a CrashLoopBackOff.
 
-# Feed the chart's rendered arguments to the binary, and fail if it rejects them
+# Feed the chart's rendered arguments to the binary, and fail if it rejects them.
+# No initContainers loop: the chart has none, because the server applies its own
+# SQLite migrations at startup — one replica, one writer, no half-migrated
+# schema behind a Service while a second container migrates it.
 chart-args-check:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -196,7 +199,7 @@ chart-args-check:
       --set oidc.issuer=https://zitadel.shine.town \
       --set oidc.audience=check > "$workdir/rendered.yaml"
 
-    for kind in containers initContainers; do
+    for kind in containers; do
       mapfile -t argv < <(yq --no-doc \
         "select(.kind == \"Deployment\") | .spec.template.spec.$kind[0] | (.command[], .args[])" \
         "$workdir/rendered.yaml")
