@@ -1,0 +1,148 @@
+# The application workload and nothing else: a Deployment, a Service and the
+# volume the artifacts and the database live on. The route is the cluster's
+# business and is declared beside this release rather than by it.
+
+image:
+  repository: git.shine.town/sshine/wat
+  # Empty means the chart's appVersion. A cluster tracking a mutable tag sets it
+  # here and leaves something watching the registry to roll the Deployment.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# There is no replicaCount. Artifacts sit on a ReadWriteOnce volume that one
+# pod holds open, so a second replica would not schedule, and the deployment
+# strategy below is Recreate for the same reason.
+
+# Where the service answers, and where the probes do. Two ports on purpose:
+# a readiness check that touches the database and the volume is not something
+# to route from the internet.
+service:
+  port: 80
+  httpPort: 8080
+  healthPort: 9090
+  annotations: {}
+
+# The public name, built into the URLs a push answers with. Never an in-cluster
+# address: a URL handed to a chat or an agent outlives any Service.
+publicBaseUrl: https://wat.shine.town
+
+oidc:
+  # The issuer access tokens must name; anything else is refused before its
+  # signature is checked.
+  issuer: ""
+  # The audience access tokens must carry: the `wat` client's ID at the
+  # issuer. There are no secrets here on purpose — the CLI is a public client
+  # in the device flow, and the server only ever validates what it is handed.
+  audience: ""
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: hcloud-volumes
+  accessModes:
+    - ReadWriteOnce
+  # Artifacts are the one thing here that cannot be rebuilt from git, so they
+  # go on network-attached storage that survives losing a node. 10Gi is
+  # Hetzner's minimum.
+  size: 10Gi
+  mountPath: /data
+
+uploads:
+  # One request carries a whole artifact directory, so this bounds the
+  # artifact rather than any single file in it.
+  maxBytes: 536870912
+
+logLevel: "wat_server=info,tower_http=warn"
+
+# Anything else the binary accepts, for a flag this chart has not grown a value
+# for yet.
+extraArgs: []
+env: []
+envFrom: []
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 96Mi
+  # No CPU limit: serving a large artifact streams from the volume and
+  # saturates a core for a moment, which should take what the node has spare
+  # rather than be throttled into taking longer while it idles. The memory
+  # ceiling is sized for a multipart push staging on the volume, not for steady
+  # state.
+  limits:
+    memory: 256Mi
+
+# Liveness touches nothing, so a database hiccup is a pause rather than a crash
+# loop. Readiness checks the pool and the volume, so a pod that cannot serve
+# leaves the Service.
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: health
+  periodSeconds: 30
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: health
+  initialDelaySeconds: 2
+  periodSeconds: 10
+  failureThreshold: 3
+
+# Longer than the body limit an upload can still be inside when the pod is
+# asked to stop, so an accepted push finishes writing rather than being killed
+# between staging and rename.
+terminationGracePeriodSeconds: 45
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  runAsGroup: 65534
+  # Without this a freshly provisioned volume mounts root-owned and nobody
+  # cannot write an artifact into it. The failure is silent until the first
+  # push.
+  fsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Nothing here reads the Kubernetes API.
+serviceAccount:
+  create: false
+  name: ""
+  annotations: {}
+automountServiceAccountToken: false
+
+serviceMonitor:
+  # Off, and not gated on enableServiceMonitors: the binary's health listener
+  # serves /healthz and /readyz and nothing else — there is no /metrics — so
+  # turning this on would add a target that only ever 404s.
+  enabled: false
+  interval: 30s
+  labels: {}
+
+commonLabels: {}
+deploymentAnnotations: {}
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+revisionHistoryLimit: 10
+
+extraVolumes: []
+extraVolumeMounts: []
+extraContainers: []
+initContainers: []
