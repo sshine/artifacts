@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use wat_server::auth::Auth;
 
-use oidc::{Subject, StubOidc, AUDIENCE};
+use oidc::{AUDIENCE, StubOidc, Subject};
 
 async fn auth(stub: &Arc<StubOidc>) -> Auth {
     Auth::discover(stub.issuer(), AUDIENCE, reqwest::Client::new())

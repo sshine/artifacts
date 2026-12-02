@@ -59,11 +59,7 @@ pub fn slugify(label: &str) -> Option<String> {
             dash_pending = true;
         }
     }
-    if out.is_empty() {
-        None
-    } else {
-        Some(out)
-    }
+    if out.is_empty() { None } else { Some(out) }
 }
 
 #[cfg(test)]
@@ -81,7 +77,15 @@ mod tests {
 
     #[test]
     fn anything_a_url_would_have_to_escape_is_refused() {
-        for name in ["", "-leading", "trailing-", "Upper", "with space", "dot.txt", "a/b"] {
+        for name in [
+            "",
+            "-leading",
+            "trailing-",
+            "Upper",
+            "with space",
+            "dot.txt",
+            "a/b",
+        ] {
             assert!(!is_slug(name), "{name}");
         }
     }

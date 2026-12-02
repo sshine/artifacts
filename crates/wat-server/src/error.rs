@@ -5,9 +5,9 @@
 //! and is reported by the operator path (`main`) rather than to whoever asked.
 
 use axum::{
+    Json,
     http::StatusCode,
     response::{IntoResponse, Response},
-    Json,
 };
 use wat_common::ApiError;
 
@@ -52,14 +52,10 @@ pub enum Error {
     Conflict(String),
 
     #[error("storage: {source}")]
-    Storage {
-        source: std::io::Error,
-    },
+    Storage { source: std::io::Error },
 
     #[error("database: {source}")]
-    Database {
-        source: sqlx::Error,
-    },
+    Database { source: sqlx::Error },
 }
 
 impl From<std::io::Error> for Error {
@@ -90,9 +86,7 @@ impl IntoResponse for Error {
             Self::Unauthorized(_) => StatusCode::UNAUTHORIZED,
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::Conflict(_) => StatusCode::CONFLICT,
-            Self::Storage { .. } | Self::Database { .. } => {
-                StatusCode::INTERNAL_SERVER_ERROR
-            }
+            Self::Storage { .. } | Self::Database { .. } => StatusCode::INTERNAL_SERVER_ERROR,
         };
 
         if let Self::Storage { .. } | Self::Database { .. } = &self {

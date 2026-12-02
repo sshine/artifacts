@@ -3,24 +3,24 @@
 use std::{ops::Deref, sync::Arc};
 
 use axum::{
+    Json, Router,
     extract::{DefaultBodyLimit, FromRequestParts, Multipart, Path, State},
-    http::{header, request::Parts, HeaderMap, StatusCode},
+    http::{HeaderMap, StatusCode, header, request::Parts},
     response::{IntoResponse, Redirect, Response},
     routing::{get, patch},
-    Json, Router,
 };
 use chrono::Utc;
 use wat_common::{
-    is_slug, ApiError, ArtifactList, ArtifactSummary, PatchVisibility, PushAccepted, Visibility,
-    Whoami,
+    ApiError, ArtifactList, ArtifactSummary, PatchVisibility, PushAccepted, Visibility, Whoami,
+    is_slug,
 };
 
 use crate::{
+    Error,
     auth::{Auth, AuthError, Identity},
     db::Db,
     pages, safe_rel_path,
-    store::{file_body, Store},
-    Error,
+    store::{Store, file_body},
 };
 
 /// Everything a handler touches, shared by cheap clones.
@@ -37,13 +37,7 @@ pub struct AppState {
 impl AppState {
     /// Assembles the state, in one place because the fields are private to
     /// this module and a test outside it still has to be able to build one.
-    pub fn new(
-        db: Db,
-        store: Store,
-        auth: Auth,
-        base_url: String,
-        max_body_bytes: usize,
-    ) -> Self {
+    pub fn new(db: Db, store: Store, auth: Auth, base_url: String, max_body_bytes: usize) -> Self {
         Self {
             db,
             store,
@@ -77,10 +71,7 @@ pub fn router(state: AppState) -> Router {
         .route("/a/{owner}/{name}/", get(artifact_root))
         .route("/a/{owner}/{name}/{*rest}", get(artifact_file))
         .route("/api/whoami", get(whoami))
-        .route(
-            "/api/artifacts",
-            get(list_mine).post(upload),
-        )
+        .route("/api/artifacts", get(list_mine).post(upload))
         .route(
             "/api/artifacts/{name}",
             patch(set_visibility).delete(retract),
@@ -102,10 +93,11 @@ pub struct Authed {
 impl FromRequestParts<SharedState> for Authed {
     type Rejection = Response;
 
-    async fn from_request_parts(parts: &mut Parts, state: &SharedState) -> Result<Self, Self::Rejection> {
-        let token = bearer(&parts.headers)
-            .ok_or_else(unauthorized)?
-            .to_owned();
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &SharedState,
+    ) -> Result<Self, Self::Rejection> {
+        let token = bearer(&parts.headers).ok_or_else(unauthorized)?.to_owned();
         let identity = state
             .auth
             .validate(&token)
@@ -152,10 +144,7 @@ fn bearer(headers: &HeaderMap) -> Option<&str> {
 // --- API -----------------------------------------------------------------------
 
 /// `GET /api/whoami`
-async fn whoami(
-    State(state): State<SharedState>,
-    authed: Authed,
-) -> Result<Json<Whoami>, Error> {
+async fn whoami(State(state): State<SharedState>, authed: Authed) -> Result<Json<Whoami>, Error> {
     let name = state
         .auth
         .owner_name(&authed.token, &authed.identity.sub)
@@ -201,10 +190,9 @@ async fn upload(
                 force = read_text(field).await? == "true";
             }
             Some("file") => {
-                let file_name = field
-                    .file_name()
-                    .map(str::to_owned)
-                    .ok_or_else(|| Error::BadRequest("a file part without a filename".to_owned()))?;
+                let file_name = field.file_name().map(str::to_owned).ok_or_else(|| {
+                    Error::BadRequest("a file part without a filename".to_owned())
+                })?;
                 let rel = safe_rel_path(&file_name)
                     .map_err(|source| Error::BadRequest(source.to_string()))?;
                 let target = staged.path().join(&rel);
@@ -268,7 +256,11 @@ async fn upload(
     let summary = ArtifactSummary::from(row);
     // path() carries its own leading slash, and the entry URL ends with the
     // slash its relative references are resolved against.
-    let url = format!("{}{}/", state.base_url.trim_end_matches('/'), summary.path());
+    let url = format!(
+        "{}{}/",
+        state.base_url.trim_end_matches('/'),
+        summary.path()
+    );
 
     Ok((
         StatusCode::CREATED,
@@ -309,7 +301,9 @@ async fn set_visibility(
     Json(patch): Json<PatchVisibility>,
 ) -> Result<Json<ArtifactSummary>, Error> {
     if !is_slug(&name) {
-        return Err(Error::BadRequest(format!("{name:?} is not a valid artifact name")));
+        return Err(Error::BadRequest(format!(
+            "{name:?} is not a valid artifact name"
+        )));
     }
     let found = state
         .db
@@ -333,7 +327,9 @@ async fn retract(
     Path(name): Path<String>,
 ) -> Result<Json<ArtifactSummary>, Error> {
     if !is_slug(&name) {
-        return Err(Error::BadRequest(format!("{name:?} is not a valid artifact name")));
+        return Err(Error::BadRequest(format!(
+            "{name:?} is not a valid artifact name"
+        )));
     }
     let found = state
         .db

@@ -26,14 +26,21 @@ pub struct UnsafePath {
 /// exactly the bytes it may read back.
 pub fn safe_rel_path(raw: &str) -> Result<PathBuf, UnsafePath> {
     if raw.is_empty() || raw.starts_with('/') {
-        return Err(UnsafePath { raw: raw.to_owned() });
+        return Err(UnsafePath {
+            raw: raw.to_owned(),
+        });
     }
     // Judged on the raw text before Path::components() gets a chance to drop
     // the shorthand: "a/./b" reads back as "a/b" from the components iterator,
     // and a sanitiser that accepts one spelling of ".." must not get the chance
     // to accept a spelling of "." it never sees.
-    if raw.split('/').any(|segment| segment == "." || segment == "..") {
-        return Err(UnsafePath { raw: raw.to_owned() });
+    if raw
+        .split('/')
+        .any(|segment| segment == "." || segment == "..")
+    {
+        return Err(UnsafePath {
+            raw: raw.to_owned(),
+        });
     }
     let mut out = PathBuf::new();
     for component in Path::new(raw).components() {
@@ -45,17 +52,25 @@ pub fn safe_rel_path(raw: &str) -> Result<PathBuf, UnsafePath> {
                 // sanitiser never sees.
                 let text = part.to_string_lossy();
                 if text.contains('\0') || text.contains('\\') || text.len() > 255 {
-                    return Err(UnsafePath { raw: raw.to_owned() });
+                    return Err(UnsafePath {
+                        raw: raw.to_owned(),
+                    });
                 }
                 out.push(part);
             }
             // "." is harmless but "a/./../b" must be judged whole, and accepting
             // one shorthand means auditing every combination of them.
-            _ => return Err(UnsafePath { raw: raw.to_owned() }),
+            _ => {
+                return Err(UnsafePath {
+                    raw: raw.to_owned(),
+                });
+            }
         }
     }
     if out.as_os_str().is_empty() {
-        return Err(UnsafePath { raw: raw.to_owned() });
+        return Err(UnsafePath {
+            raw: raw.to_owned(),
+        });
     }
     Ok(out)
 }
@@ -117,10 +132,8 @@ impl Store {
                 }
             }
         }
-        fs::create_dir_all(target.parent().ok_or_else(|| {
-            Error::Storage {
-                source: std::io::Error::other("no parent above the artifact root"),
-            }
+        fs::create_dir_all(target.parent().ok_or_else(|| Error::Storage {
+            source: std::io::Error::other("no parent above the artifact root"),
         })?)
         .await?;
         fs::rename(staged, &target).await?;

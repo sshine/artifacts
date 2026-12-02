@@ -9,11 +9,11 @@ use reqwest::multipart;
 use wat_server::{
     auth::Auth,
     db::Db,
-    http::{router, AppState},
+    http::{AppState, router},
     store::Store,
 };
 
-use oidc::{Subject, StubOidc, AUDIENCE};
+use oidc::{AUDIENCE, StubOidc, Subject};
 
 struct Server {
     url: String,
@@ -88,7 +88,12 @@ fn form(name: &str, force: bool, files: &[(&str, &str)]) -> multipart::Form {
     form
 }
 
-async fn push(server: &Server, name: &str, force: bool, files: &[(&str, &str)]) -> reqwest::Response {
+async fn push(
+    server: &Server,
+    name: &str,
+    force: bool,
+    files: &[(&str, &str)],
+) -> reqwest::Response {
     reqwest::Client::new()
         .post(format!("{}/api/artifacts", server.url))
         .bearer_auth(&server.token)

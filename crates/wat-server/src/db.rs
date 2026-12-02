@@ -9,8 +9,8 @@ use std::path::Path;
 
 use chrono::{DateTime, Utc};
 use sqlx::{
-    sqlite::{SqliteConnectOptions, SqlitePoolOptions},
     SqlitePool,
+    sqlite::{SqliteConnectOptions, SqlitePoolOptions},
 };
 use wat_common::{ArtifactSummary, Visibility};
 
@@ -60,7 +60,10 @@ impl Db {
             .create_if_missing(true)
             .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal);
 
-        let pool = SqlitePoolOptions::new().max_connections(4).connect_with(options).await?;
+        let pool = SqlitePoolOptions::new()
+            .max_connections(4)
+            .connect_with(options)
+            .await?;
         sqlx::migrate!("./migrations").run(&pool).await?;
         Ok(Self { pool })
     }
@@ -106,7 +109,11 @@ impl Db {
     }
 
     /// The artifact this subject owns under this name, retracted or not.
-    pub async fn get_mine(&self, owner_sub: &str, name: &str) -> Result<Option<ArtifactRow>, Error> {
+    pub async fn get_mine(
+        &self,
+        owner_sub: &str,
+        name: &str,
+    ) -> Result<Option<ArtifactRow>, Error> {
         sqlx::query_as::<_, ArtifactRow>(
             "select owner_sub, owner_name, name, visibility, retracted, created_at, updated_at
              from artifacts where owner_sub = ?1 and name = ?2",
@@ -251,19 +258,29 @@ mod tests {
             .await
             .expect("visibility");
 
-        let second = db.upsert("sub", "simon", "art", now()).await.expect("override");
+        let second = db
+            .upsert("sub", "simon", "art", now())
+            .await
+            .expect("override");
         // The override keeps the owner's earlier choice of visibility.
         assert_eq!(second.visibility, "private");
         // And a retracted artifact un-retracts on push.
-        db.set_retracted("sub", "art", true, now()).await.expect("retract");
-        let third = db.upsert("sub", "simon", "art", now()).await.expect("re-push");
+        db.set_retracted("sub", "art", true, now())
+            .await
+            .expect("retract");
+        let third = db
+            .upsert("sub", "simon", "art", now())
+            .await
+            .expect("re-push");
         assert!(!third.retracted);
     }
 
     #[tokio::test]
     async fn one_owner_name_cannot_be_two_subjects() {
         let (_dir, db) = db().await;
-        db.upsert("sub-a", "simon", "art", now()).await.expect("push");
+        db.upsert("sub-a", "simon", "art", now())
+            .await
+            .expect("push");
         let err = db
             .upsert("sub-b", "simon", "art", now())
             .await
@@ -277,7 +294,9 @@ mod tests {
     #[tokio::test]
     async fn another_subjects_artifact_is_invisible_to_mine() {
         let (_dir, db) = db().await;
-        db.upsert("sub-a", "simon", "art", now()).await.expect("push");
+        db.upsert("sub-a", "simon", "art", now())
+            .await
+            .expect("push");
         assert!(db.get_mine("sub-b", "art").await.expect("get").is_none());
     }
 }

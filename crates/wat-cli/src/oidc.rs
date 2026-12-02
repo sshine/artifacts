@@ -107,7 +107,10 @@ pub async fn discover(issuer: &str, http: &reqwest::Client) -> Result<Discovery,
         Url::parse(raw).map_err(|source| OidcError::Endpoint { what, source })
     };
     Ok(Discovery {
-        device_authorization_endpoint: parse("the device authorization endpoint", &doc.device_authorization_endpoint)?,
+        device_authorization_endpoint: parse(
+            "the device authorization endpoint",
+            &doc.device_authorization_endpoint,
+        )?,
         token_endpoint: parse("the token endpoint", &doc.token_endpoint)?,
         userinfo_endpoint: parse("the userinfo endpoint", &doc.userinfo_endpoint)?,
     })
@@ -154,10 +157,7 @@ pub async fn poll_token(
     let response = http
         .post(token_endpoint.clone())
         .form(&[
-            (
-                "grant_type",
-                "urn:ietf:params:oauth:grant-type:device_code",
-            ),
+            ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
             ("client_id", client_id),
             ("device_code", device_code),
         ])

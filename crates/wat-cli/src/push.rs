@@ -35,9 +35,10 @@ pub fn collect(path: &Path) -> Result<Collected, CollectError> {
     })?;
 
     if meta.is_file() {
-        let file_name = path
-            .file_name()
-            .map_or_else(|| path.to_string_lossy().into_owned(), |n| n.to_string_lossy().into_owned());
+        let file_name = path.file_name().map_or_else(
+            || path.to_string_lossy().into_owned(),
+            |n| n.to_string_lossy().into_owned(),
+        );
         // A single file keeps its stem as the name rather than the whole
         // filename: "demo.html" going up as "demo", not "demo-html".
         let name = path
@@ -52,7 +53,9 @@ pub fn collect(path: &Path) -> Result<Collected, CollectError> {
     }
 
     if !meta.is_dir() {
-        return Err(CollectError::NotAPath { path: path.to_owned() });
+        return Err(CollectError::NotAPath {
+            path: path.to_owned(),
+        });
     }
 
     let mut files = Vec::new();
@@ -117,7 +120,10 @@ mod tests {
         assert_eq!(collected.name.as_deref(), Some("blop-pen"));
         let mut rels: Vec<_> = collected.files.iter().map(|(rel, _)| rel.clone()).collect();
         rels.sort();
-        assert_eq!(rels, vec!["assets/app.js".to_owned(), "index.html".to_owned()]);
+        assert_eq!(
+            rels,
+            vec!["assets/app.js".to_owned(), "index.html".to_owned()]
+        );
     }
 
     #[test]

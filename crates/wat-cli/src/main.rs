@@ -13,7 +13,7 @@ use clap::{CommandFactory as _, Parser as _};
 use cli::{Cli, Command};
 use client::Wat;
 use config::Credentials;
-use wat_common::{is_slug, slugify, Visibility};
+use wat_common::{Visibility, is_slug, slugify};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -21,7 +21,10 @@ fn main() -> ExitCode {
     // Every subcommand is async, but the device flow is the only one that could
     // outlive a coffee, and `login` printing between polls is still line-buffered
     // and immediate on a terminal.
-    let rt = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
+    let rt = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
         Ok(rt) => rt,
         Err(source) => {
             eprintln!("error: no async runtime: {source}");
@@ -110,9 +113,7 @@ async fn run(cli: Cli) -> Result<(), RunError> {
                 };
                 println!(
                     "{:<40} {:<10} {}",
-                    artifact.name,
-                    state,
-                    artifact.updated_at
+                    artifact.name, state, artifact.updated_at
                 );
             }
             Ok(())
@@ -145,15 +146,13 @@ async fn run(cli: Cli) -> Result<(), RunError> {
 
 async fn set_visibility(server: &str, name: &str, visibility: Visibility) -> Result<(), RunError> {
     if !is_slug(name) {
-        return Err(RunError::BadName { name: name.to_owned() });
+        return Err(RunError::BadName {
+            name: name.to_owned(),
+        });
     }
     let mut wat = connect(server)?;
     let artifact = wat.set_visibility(name, visibility).await?;
-    println!(
-        "{} is {}",
-        artifact.name,
-        artifact.visibility.as_str()
-    );
+    println!("{} is {}", artifact.name, artifact.visibility.as_str());
     Ok(())
 }
 
@@ -187,8 +186,13 @@ async fn login(issuer: &str, client_id: &str) -> Result<(), RunError> {
             return Err(oidc::OidcError::Expired.into());
         }
         tokio::time::sleep(wait).await;
-        match oidc::poll_token(&http, &discovery.token_endpoint, client_id, &challenge.device_code)
-            .await?
+        match oidc::poll_token(
+            &http,
+            &discovery.token_endpoint,
+            client_id,
+            &challenge.device_code,
+        )
+        .await?
         {
             oidc::DevicePoll::Granted(tokens) => break tokens,
             oidc::DevicePoll::Pending(seconds) => {

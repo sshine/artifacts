@@ -4,7 +4,7 @@
 //! an artifact owner's display name never needs to be trusted.
 
 use chrono::{DateTime, Utc};
-use maud::{html, Markup};
+use maud::{Markup, html};
 use wat_common::ArtifactSummary;
 
 fn layout(title: &str, body: Markup) -> Markup {

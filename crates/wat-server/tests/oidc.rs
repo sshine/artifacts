@@ -8,11 +8,11 @@
 #![allow(clippy::expect_used)]
 
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
     Arc,
+    atomic::{AtomicBool, Ordering},
 };
 
-use axum::{routing::get, Json, Router};
+use axum::{Json, Router, routing::get};
 use jsonwebtoken::{EncodingKey, Header};
 
 pub const KEY_PEM: &str = include_str!("fixtures/key.pem");
@@ -53,7 +53,9 @@ impl StubOidc {
         let router = stub.clone().router();
         tokio::spawn(async move {
             // The listener lives as long as the test process; a suite is short.
-            axum::serve(listener, router).await.expect("stub issuer serves");
+            axum::serve(listener, router)
+                .await
+                .expect("stub issuer serves");
         });
         stub
     }
@@ -83,7 +85,11 @@ impl StubOidc {
 
     /// Forges the token this subject would have been granted.
     pub fn token(&self, subject: &Subject) -> String {
-        self.token_with(subject, AUDIENCE, chrono::Utc::now() + chrono::Duration::hours(1))
+        self.token_with(
+            subject,
+            AUDIENCE,
+            chrono::Utc::now() + chrono::Duration::hours(1),
+        )
     }
 
     pub fn token_with(
@@ -171,7 +177,10 @@ async fn userinfo(
     }
 
     let claims: serde_json::Value = serde_json::from_slice(&buffer).unwrap_or_default();
-    let sub = claims.get("sub").and_then(|v| v.as_str()).unwrap_or_default();
+    let sub = claims
+        .get("sub")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
 
     match stub.subjects.iter().find(|subject| subject.sub == sub) {
         Some(subject) => (

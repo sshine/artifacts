@@ -42,7 +42,9 @@ impl Wat {
     pub fn new(server: &str, credentials: Credentials) -> Result<Self, ApiError> {
         let server = Url::parse(server)
             .and_then(|base| base.join("api/"))
-            .map_err(|source| ApiError::Said(format!("{server:?} is not a server URL: {source}")))?;
+            .map_err(|source| {
+                ApiError::Said(format!("{server:?} is not a server URL: {source}"))
+            })?;
         Ok(Self {
             server,
             http: reqwest::Client::new(),
@@ -113,8 +115,9 @@ impl Wat {
         if tokens.refresh_token.is_some() {
             self.credentials.refresh_token = tokens.refresh_token;
         }
-        crate::config::save(&self.credentials)
-            .map_err(|source| ApiError::Said(format!("the refreshed login could not be stored: {source}")))?;
+        crate::config::save(&self.credentials).map_err(|source| {
+            ApiError::Said(format!("the refreshed login could not be stored: {source}"))
+        })?;
         Ok(())
     }
 
@@ -189,9 +192,7 @@ impl Wat {
         let url = self.endpoint(&format!("artifacts/{name}"))?;
         let body = serde_json::json!({ "visibility": visibility });
         let body = self
-            .finish(move |http, token| {
-                Ok(http.patch(url.clone()).bearer_auth(token).json(&body))
-            })
+            .finish(move |http, token| Ok(http.patch(url.clone()).bearer_auth(token).json(&body)))
             .await?;
         serde_json::from_value(body).map_err(ApiError::Shape)
     }
@@ -199,9 +200,7 @@ impl Wat {
     pub async fn retract(&mut self, name: &str) -> Result<ArtifactSummary, ApiError> {
         let url = self.endpoint(&format!("artifacts/{name}"))?;
         let body = self
-            .finish(move |http, token| {
-                Ok(http.delete(url.clone()).bearer_auth(token))
-            })
+            .finish(move |http, token| Ok(http.delete(url.clone()).bearer_auth(token)))
             .await?;
         serde_json::from_value(body).map_err(ApiError::Shape)
     }

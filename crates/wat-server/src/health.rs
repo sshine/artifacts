@@ -5,7 +5,7 @@
 //! and /readyz touches the volume, which is not something to route from the
 //! internet.
 
-use axum::{http::StatusCode, routing::get, Json, Router};
+use axum::{Json, Router, http::StatusCode, routing::get};
 use serde_json::json;
 
 use crate::{db::Db, store::Store};

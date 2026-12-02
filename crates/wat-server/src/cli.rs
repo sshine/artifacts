@@ -77,10 +77,14 @@ pub struct ServeArgs {
 impl ServeArgs {
     /// The parse-level checks `--check-config` exists to run, without a network.
     pub fn validate(&self) -> Result<(), StartupError> {
-        url::Url::parse(&self.base_url)
-            .map_err(|source| StartupError::BadUrl { what: "base URL", source })?;
-        url::Url::parse(&self.oidc_issuer)
-            .map_err(|source| StartupError::BadUrl { what: "OIDC issuer", source })?;
+        url::Url::parse(&self.base_url).map_err(|source| StartupError::BadUrl {
+            what: "base URL",
+            source,
+        })?;
+        url::Url::parse(&self.oidc_issuer).map_err(|source| StartupError::BadUrl {
+            what: "OIDC issuer",
+            source,
+        })?;
         Ok(())
     }
 }

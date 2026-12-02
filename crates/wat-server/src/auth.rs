@@ -6,7 +6,7 @@
 
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
-use jsonwebtoken::{decode, decode_header, jwk::JwkSet, Algorithm, DecodingKey, Validation};
+use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header, jwk::JwkSet};
 use serde::Deserialize;
 use tokio::sync::RwLock;
 use url::Url;
@@ -96,7 +96,11 @@ const NAME_TTL: Duration = Duration::from_secs(300);
 
 impl Auth {
     /// Reads the issuer's discovery document and primes its key set.
-    pub async fn discover(issuer: &str, audience: &str, http: reqwest::Client) -> Result<Self, AuthError> {
+    pub async fn discover(
+        issuer: &str,
+        audience: &str,
+        http: reqwest::Client,
+    ) -> Result<Self, AuthError> {
         let discovery_url = Url::parse(issuer)
             .and_then(|base| base.join(".well-known/openid-configuration"))
             .map_err(|source| AuthError::Endpoint {
@@ -200,16 +204,14 @@ impl Auth {
         // algorithms span families, because one key cannot honour both, so a
         // provider that rotated to EC keys would be a code change here rather
         // than a list entry.
-        validation.algorithms = vec![
-            Algorithm::RS256,
-            Algorithm::RS384,
-            Algorithm::RS512,
-        ];
+        validation.algorithms = vec![Algorithm::RS256, Algorithm::RS384, Algorithm::RS512];
         validation.set_issuer(&[&self.issuer]);
         validation.set_audience(&[self.audience.as_str()]);
 
         let data = decode::<AccessClaims>(token, &key, &validation).map_err(AuthError::Invalid)?;
-        Ok(Identity { sub: data.claims.sub })
+        Ok(Identity {
+            sub: data.claims.sub,
+        })
     }
 
     /// The owner name a push under this token would be filed under.

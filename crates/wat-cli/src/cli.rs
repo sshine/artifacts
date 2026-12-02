@@ -6,10 +6,18 @@ use clap::{Parser, Subcommand};
 use clap_complete::Shell;
 
 #[derive(Debug, Parser)]
-#[command(version, about = "Push, list and take back artifacts on wat.shine.town")]
+#[command(
+    version,
+    about = "Push, list and take back artifacts on wat.shine.town"
+)]
 pub struct Cli {
     /// The wat server the commands talk to.
-    #[arg(long, global = true, env = "WAT_SERVER", default_value = "https://wat.shine.town")]
+    #[arg(
+        long,
+        global = true,
+        env = "WAT_SERVER",
+        default_value = "https://wat.shine.town"
+    )]
     pub server: String,
 
     #[command(subcommand)]
@@ -52,7 +60,11 @@ pub enum Command {
 #[derive(Debug, clap::Args)]
 pub struct LoginArgs {
     /// The identity provider's issuer identifier.
-    #[arg(long, env = "WAT_OIDC_ISSUER", default_value = "https://zitadel.shine.town")]
+    #[arg(
+        long,
+        env = "WAT_OIDC_ISSUER",
+        default_value = "https://zitadel.shine.town"
+    )]
     pub issuer: String,
 
     /// The `wat` client's ID at the provider. What the device page asks you to
