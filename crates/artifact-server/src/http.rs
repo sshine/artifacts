@@ -69,6 +69,10 @@ pub fn router(state: AppState) -> Router {
         .route("/style.css", get(front_style))
         .route("/src/{file}", get(front_module))
         .route("/a/{owner}", get(owner_page))
+        // The trailing-slash spelling people type and paste. Artifact URLs need
+        // their slash for relative references; this page's links are absolute,
+        // so both spellings can answer instead of one redirecting to the other.
+        .route("/a/{owner}/", get(owner_page))
         .route("/a/{owner}/{name}", get(artifact_entry))
         .route("/a/{owner}/{name}/", get(artifact_root))
         .route("/a/{owner}/{name}/{*rest}", get(artifact_file))
@@ -385,7 +389,7 @@ fn serve_asset(body: &'static str, mime: &'static str) -> Response {
         .into_response()
 }
 
-/// `/a/{owner}`
+/// `/a/{owner}` and `/a/{owner}/`
 async fn owner_page(
     State(state): State<SharedState>,
     Path(owner): Path<String>,

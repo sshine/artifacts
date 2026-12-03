@@ -54,7 +54,7 @@ fn artifact_list(artifacts: &[ArtifactSummary]) -> Markup {
     }
 }
 
-/// `/a/{owner}`: one owner's public artifacts.
+/// `/a/{owner}` and `/a/{owner}/`: one owner's public artifacts.
 pub fn owner(owner: &str, artifacts: &[ArtifactSummary]) -> Markup {
     layout(
         &format!("{owner} — artifact"),

@@ -209,6 +209,48 @@ async fn a_private_artifact_is_invisible_except_to_its_owner() {
 }
 
 #[tokio::test]
+async fn the_owner_page_lists_only_public_unretracted_artifacts() {
+    let server = server().await;
+    let client = reqwest::Client::new();
+
+    for name in ["shown", "hidden", "gone"] {
+        push(&server, name, false, &[("index.html", "<html></html>")]).await;
+    }
+
+    let patch = client
+        .patch(format!("{}/api/artifacts/hidden", server.url))
+        .bearer_auth(&server.token)
+        .json(&serde_json::json!({ "visibility": "private" }))
+        .send()
+        .await
+        .expect("patch");
+    assert_eq!(patch.status(), reqwest::StatusCode::OK);
+
+    let retract = client
+        .delete(format!("{}/api/artifacts/gone", server.url))
+        .bearer_auth(&server.token)
+        .send()
+        .await
+        .expect("retract");
+    assert_eq!(retract.status(), reqwest::StatusCode::OK);
+
+    // Both the slashless spelling and the one people paste.
+    for path in ["/a/simon", "/a/simon/"] {
+        let page = client
+            .get(format!("{}{path}", server.url))
+            .send()
+            .await
+            .expect("the owner page answers");
+        assert_eq!(page.status(), reqwest::StatusCode::OK, "{path}");
+        let body = page.text().await.expect("body");
+        assert!(body.contains("simon / shown"), "{path}: {body}");
+        // A private artifact stays listed for its owner, not for the public page.
+        assert!(!body.contains("hidden"), "{path}: {body}");
+        assert!(!body.contains("gone"), "{path}: {body}");
+    }
+}
+
+#[tokio::test]
 async fn a_retracted_artifact_is_gone_but_listed_as_retracted() {
     let server = server().await;
     push(
