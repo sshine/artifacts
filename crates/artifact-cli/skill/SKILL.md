@@ -1,6 +1,6 @@
 ---
 name: publish-artifact
-description: Publish a self-contained HTML artifact to artifact.shine.town with the artifact CLI. Use this skill whenever the user asks to publish, release, upload, or share an artifact, a generated web page, an interactive demo, a game, an animation, a visualization, or similar standalone output to "the artifact bin", "artifact", or artifact.shine.town — and whenever an agent is asked to make something whose natural deliverable is a web page that can be linked to, even if the user does not name a place to put it.
+description: Publish a self-contained HTML artifact to artifact.shine.town with the artifact CLI. Use this skill whenever the user asks to publish, release, upload, or share an artifact, a generated web page, an interactive demo, a terminal or TUI demo, a recorded asciicast, a game, an animation, a visualization, or similar standalone output to "the artifact bin", "artifact", or artifact.shine.town — and whenever an agent is asked to make something whose natural deliverable is a web page that can be linked to, even if the user does not name a place to put it.
 ---
 
 # Publishing an artifact
@@ -20,6 +20,35 @@ before the first push.
   elsewhere.
 - If the artifact wants a particular font, embed it or draw the letters as SVG;
   a font that loads from the network is a font that did not load.
+
+## Terminal and TUI demos
+
+A terminal demo is a recorded session replayed in the page, not a video: the
+cast stays small, the text stays selectable, and playback needs no network.
+Reach for this path when the deliverable is a recording of a TUI, a CLI
+workflow, or a tmux session.
+
+- Record the session in tmux with asciinema. A cast (an asciicast) is JSON
+  lines: a header with `width` and `height`, then `[time, "o", "text"]`
+  events. Cap idle gaps with `idle_time_limit` (about 0.5–2 s), and leave a
+  first frame worth showing.
+- Copy `template/terminal-demo/` from beside this SKILL.md. It carries
+  `index.html`, a placeholder `demo.cast`, and `vendor/asciinema-player.*`
+  (JS, CSS and the Apache-2.0 license), so the player is bundled, never a CDN.
+- Rename the cast, update every reference to it in `index.html` (the
+  `AsciinemaPlayer.create` source, the download link, and the `noscript`
+  fallback), and replace the title, lede, chips and notes. Choose `poster`
+  deliberately: a time whose frame explains the demo, never a time before the
+  first draw, or the poster is an empty terminal.
+- Keep `fit: "width"` and the narrow-screen `min-width` on `#player`: a wide
+  terminal scrolls inside its card on a phone instead of shrinking to noise.
+- Validate by serving the directory over HTTP — the player fetches the cast, so
+  `file://` is not enough — and opening it in headless Chromium at desktop and
+  phone widths. Confirm the cast loads, the controls render, the poster is the
+  frame you chose, and no request leaves the page's own origin.
+- Publish the directory as usual. If the template is absent from your
+  installation, build the same files by hand rather than loading a player from
+  a network URL.
 
 ## Validate, if and only if a headless Chromium is available
 
