@@ -69,6 +69,18 @@ import ../Cargo.nix {
     crate:
     base (
       crate
+      # crate2nix narrows each crate to its own directory, and the agent skill
+      # lives at the repo root so agency-manager can vendor it. The crate
+      # carries a symlink for local cargo builds; a sandbox copy cannot follow
+      # it out of the store, so the real directory is put in its place here.
+      // lib.optionalAttrs (crate.crateName == "artifact-cli") {
+        src = pkgs.runCommandLocal "artifact-cli-src" { } ''
+          cp -r ${crate.src} $out
+          chmod -R u+w $out
+          rm -rf $out/skill
+          cp -r ${../skills/create-artifact} $out/skill
+        '';
+      }
       // lib.optionalAttrs (lint && builtins.elem crate.crateName memberNames) {
         useClippy = true;
         # The default cap of "allow" silences every lint including clippy's, which

@@ -17,7 +17,11 @@ from a throwaway listener, so no test reaches zitadel.shine.town.
 
 ## The agent skill
 
-`crates/artifact-cli/skill/SKILL.md` is embedded into the `artifact` binary and printed
-by `artifact instructions`. Installing the skill is `artifact instructions > …/SKILL.md`,
-so the markdown beside the crate is the source of truth: edit it there, never
-only in the binary.
+`skills/create-artifact/SKILL.md` is the source of truth: it is embedded into the
+`artifact` binary and printed by `artifact instructions`, and agency-manager
+vendors the same directory. The crate carries `crates/artifact-cli/skill` as a
+symlink to it so local cargo builds resolve `include_str!`; `nix/_cargo-nix.nix`
+copies the real directory into the crate's sandbox source, since crate2nix
+narrows each crate to its own directory and a store symlink cannot point out.
+Installing the skill is `artifact instructions > …/SKILL.md`, so edit the
+markdown at the repo root, never only the copy the binary prints.

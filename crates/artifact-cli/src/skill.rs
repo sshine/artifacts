@@ -1,9 +1,9 @@
 //! The markdown the `instructions` subcommand prints.
 //!
-//! `include_str!` of the file the repo keeps beside the crate: crate2nix gives
-//! each crate its own directory as source, so an asset that lived above the
-//! crate would be outside the build sandbox — the same class of problem qr's
-//! sqlx cache solves with an environment variable, solved here by not needing
-//! to reach out.
+//! The skill is authored at `skills/create-artifact/` so agency-manager can
+//! vendor it, and the crate carries a symlink to it for local cargo builds.
+//! crate2nix gives each crate its own directory as source, so the sandbox
+//! cannot follow that symlink out of the store; `nix/_cargo-nix.nix` copies
+//! the real directory into the crate's source before the build.
 
 pub const SKILL_MD: &str = include_str!("../skill/SKILL.md");
