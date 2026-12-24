@@ -1,4 +1,4 @@
-image_name := "git.shine.town/sshine/artifact"
+image_name := "cr.shine.town/sshine/artifact"
 chart := "chart/artifact"
 # Under charts/ rather than beside the image: helm push appends the chart name, which is
 # also the image name, so both would write tags into one OCI repository.

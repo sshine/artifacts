@@ -18,7 +18,7 @@
   artifact-server,
 }:
 dockerTools.streamLayeredImage {
-  name = "git.shine.town/sshine/artifact";
+  name = "cr.shine.town/sshine/artifact";
   tag = "latest";
 
   # Epoch, so the same inputs give the same digest.
