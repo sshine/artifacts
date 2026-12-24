@@ -9,8 +9,7 @@ all crates inherit the workspace version. `just bump <version>` updates
 `Cargo.toml`, `Cargo.lock`, `Cargo.nix`, and `chart/artifact/Chart.yaml`.
 
 Run `just ci`, then `just image-push` to build and push the image to
-`cr.shine.town/sshine/artifact` (tags `:latest`, the short sha, and the version
-when on a git tag; skopeo auth comes from the containers auth file). CI is
+`cr.shine.town/sshine/artifact` (tags `:latest`, the workspace version, and the short sha; skopeo auth comes from the containers auth file). CI is
 stripped and builds nothing. Commit and push to GitHub. If the chart changed,
 vendor it into kubenix-cluster and deploy `apps/artifacts.nix`; Keel rolls
 `:latest` on its poll.

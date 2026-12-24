@@ -129,7 +129,7 @@ image-load: image
 # but the cluster has better things to do with its CPU hours, and this is the
 # same derivation either way.
 
-# Push the image as :latest, :<short-sha>, and :<tag> when on a tag
+# Push the image as :latest, :<workspace-version>, and :<short-sha>
 image-push: image
     #!/usr/bin/env bash
     set -euo pipefail
@@ -137,10 +137,8 @@ image-push: image
     if [ -n "${SKOPEO_DEST_CREDS:-}" ]; then
       args=(--dest-creds "$SKOPEO_DEST_CREDS")
     fi
-    tags="latest $(git rev-parse --short HEAD)"
-    if git describe --exact-match --tags HEAD >/dev/null 2>&1; then
-      tags="$tags $(git describe --exact-match --tags HEAD | sed 's/^v//')"
-    fi
+    version=$(sed -n '/^\[workspace\.package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml)
+    tags="latest $version $(git rev-parse --short HEAD)"
     # streamLayeredImage writes the tarball to stdout rather than the store, so
     # this re-runs the stream per tag instead of materialising a few hundred MB.
     for tag in $tags; do
